@@ -15,7 +15,11 @@ import javafx.stage.Stage
 /**
  * @Requisitos: que el numero a buscar este entre 0 y 100,
  * con 5 intentos para adivinar el numero secreto,
- * que las interaciones de la aplicacion solo puede ser "Has acertado" o "estas por debajo/arriba"
+ * que las interaciones de la aplicacion minimas deben de ser "Has acertado" o "estas por debajo/arriba (extras permitidos),
+ * al acabar la partida (da igual como) debe poder seguir jugando (Jugar de nuevo),
+ * hacer controlador de errores,
+ * se deben de poder guardar los numeros de esa partida para impedir que el usuario repita numeros,
+ * crear un ENUM para poner modo claro o modo oscuro para la interficie grafica
  */
 class VistaEncuentraNumero: Application() {
     override fun start(p0: Stage) {
@@ -24,6 +28,11 @@ class VistaEncuentraNumero: Application() {
         introInt.promptText = "Introduce aquí tu numero..." // la funcion de esto es para que se ve un mensajito en el textField
         val boton: Button = Button("Click me")
         val texto: Label = Label()
+
+        //esto debe de salir cuando se acabe la partida.
+        val textoInfo: Label = Label("Este nombre se guardara junto a tu puntuacion!")
+        val userTag: TextField = TextField()
+        userTag.promptText = "Introduce tu name tag..."
 
 
         val contenedorVertical: VBox = VBox(10.0)
