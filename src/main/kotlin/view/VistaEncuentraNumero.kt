@@ -1,5 +1,6 @@
 package view
 
+import controller.adivinarNumero
 import javafx.application.Application
 import javafx.event.EventHandler
 import javafx.geometry.Insets
@@ -10,6 +11,7 @@ import javafx.scene.control.Label
 import javafx.scene.control.TextField
 import javafx.scene.layout.VBox
 import javafx.stage.Stage
+import model.EsdevinarNumero
 
 
 /**
@@ -45,7 +47,8 @@ class VistaEncuentraNumero: Application() {
         )
 
         boton.onMouseClicked = EventHandler {
-            texto.text = "Todavia no hago nada importante :'("
+            val numeroEsdevinatUsuari=introInt.text.toInt()
+            texto.text = adivinarNumero(numeroEsdevinatUsuari)
         }
 
         val escenario: Scene = Scene(contenedorVertical,300.0, 300.0)
