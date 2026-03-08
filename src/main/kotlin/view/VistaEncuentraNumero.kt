@@ -47,7 +47,7 @@ class VistaEncuentraNumero: Application() {
         )
 
         boton.onMouseClicked = EventHandler {
-            val numeroEsdevinatUsuari=introInt.text.toInt()
+            val numeroEsdevinatUsuari=introInt.text.toIntOrNull()
             texto.text = adivinarNumero(numeroEsdevinatUsuari)
         }
 
