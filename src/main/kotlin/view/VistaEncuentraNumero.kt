@@ -10,7 +10,9 @@ import javafx.scene.control.*
 import javafx.scene.layout.VBox
 import javafx.stage.Stage
 import model.TemaVentana
+import kotlin.code
 import kotlin.collections.addAll
+import kotlin.text.clear
 
 
 /**
@@ -30,6 +32,9 @@ class VistaEncuentraNumero: Application() {
         val boton: Button = Button("Click me")
         val texto: Label = Label()
 
+        val missatgePista: Label = Label()
+        missatgePista.style = "-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: blue;"
+
         //esto debe de salir cuando se acabe la partida.
         val textoInfo: Label = Label("Este nombre se guardara junto a tu puntuacion!")
         val userTag: TextField = TextField()
@@ -42,7 +47,8 @@ class VistaEncuentraNumero: Application() {
         desplegableColorBackground.items.addAll(TemaVentana.values())
         //Ponemos un valor por defecto
         desplegableColorBackground.value = TemaVentana.CLAR
-
+        //Boton para mostrar el ranking de jugadores
+        val botonRanking: Button = Button("Ver Ranking")
         //Contenedor para que el usuario introduzca su name tag antes de empezar a jugar
         val contenedorUserTag: VBox = VBox(10.0)
         contenedorUserTag.padding = Insets(10.0)
@@ -55,19 +61,38 @@ class VistaEncuentraNumero: Application() {
             contenedorUserTag
         )
 
+        contenedorVerticalPrincipal.style = """
+            -fx-background-image: url('');//TODO Poner imagen
+            -fx-background-size: cover;
+        """.trimIndent()
+
         confirmarUserTag.onMouseClicked = EventHandler {
             val userTagIntroducido = userTag.text
             if (comprovarUserTag(userTagIntroducido)) {
                 contenedorVerticalPrincipal.children.remove(contenedorUserTag) // Elimina el contenedor del name tag una vez confirmado
-                contenedorVerticalPrincipal.children.addAll(mensage, introInt, boton, desplegableColorBackground) // Agrega los elementos del juego después de confirmar el name tag
+                contenedorVerticalPrincipal.children.addAll(mensage, introInt,missatgePista, boton, botonRanking, desplegableColorBackground) // Agrega los elementos del juego después de confirmar el name tag
             }else{
                 texto.text = "Por favor, introduce un name tag válido."
             }
         }
+        botonRanking.setOnAction {
+            val ranking = obtenerRankingTexto()
+            val alert = Alert(Alert.AlertType.INFORMATION)
+            alert.title = "Ranking de Jugadores"
+            alert.headerText = "Top Jugadores"
+            alert.contentText = ranking
+            alert.showAndWait()
+        }
 
         boton.onMouseClicked = EventHandler {
             val numeroEsdevinatUsuari=introInt.text.toIntOrNull()
-            texto.text = respostaAdivinarNumero(numeroEsdevinatUsuari)
+            val resposta = respostaAdivinarNumero(numeroEsdevinatUsuari)
+
+            // ✅ MOSTRA LA RESPOSTA AL LABEL
+            missatgePista.text = resposta
+
+            // Limpia el TextField después de cada intento
+            introInt.clear()
         }
         desplegableColorBackground.setOnAction {
             val colorTriat = desplegableColorBackground.value
@@ -78,6 +103,44 @@ class VistaEncuentraNumero: Application() {
                 if (it is Label) it.style = "-fx-text-fill: ${colorTriat.colorTexto};"
             }
         }
+
+        // Event onMouseEntered
+        boton.onMouseEntered = EventHandler {
+            boton.style = "-fx-background-color: lightblue; -fx-cursor: hand;"
+        }
+
+        // Event onMouseExited
+        boton.onMouseExited = EventHandler {
+            boton.style = ""
+        }
+
+        // Event onKeyPressed per al TextField
+        introInt.onKeyPressed = EventHandler { event ->
+            if (event.code.toString() == "ENTER") {
+                boton.fire()
+            }
+        }
+
+        // Event onMouseReleased per al botó de confirmar
+        confirmarUserTag.onMouseReleased = EventHandler {
+            confirmarUserTag.style = "-fx-background-color: lightgreen;"
+        }
+
+        boton.style = """
+            -fx-background-color: #4CAF50;
+            -fx-text-fill: white;
+            -fx-font-size: 16px;
+            -fx-padding: 10px 20px;
+            -fx-background-radius: 5px;
+        """.trimIndent()
+
+        botonRanking.style = """
+            -fx-background-color: #2196F3;
+            -fx-text-fill: white;
+            -fx-font-size: 14px;
+            -fx-padding: 8px 16px;
+            -fx-background-radius: 5px;
+        """.trimIndent()
 
         val escenario: Scene = Scene(contenedorVerticalPrincipal,400.0, 400.0)
         p0.title = "Encuentra el numero"

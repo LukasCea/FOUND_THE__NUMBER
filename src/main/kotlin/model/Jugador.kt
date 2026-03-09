@@ -7,9 +7,9 @@ class Jugador:Comparable<Jugador> {
     private var puntuacionTotal: Int
     constructor(userTag: String, partidasJugadas: MutableList<EsdevinarNumero>) {
         this.userTag = userTag
+        this.partidasJugadas = partidasJugadas
         this.partidasGanadas = cuantitatPartidesGanades()
         this.puntuacionTotal = calcularPuntuacionTotal()
-        this.partidasJugadas = partidasJugadas
     }
 
     private fun calcularPuntuacionTotal(): Int {

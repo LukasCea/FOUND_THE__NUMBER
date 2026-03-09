@@ -1,6 +1,6 @@
 package model
-import exception.exceptionNoNumeroValido
-import exception.exceptionNumeroForaRang
+import exception.*
+import kotlin.jvm.Throws
 
 class EsdevinarNumero {
     private var numeroAEndevinar: Int
@@ -13,7 +13,7 @@ class EsdevinarNumero {
             this.numeroAccertado = false
             this.numerosUtilitzats = mutableListOf()
     }
-
+    @Throws(exceptionNoNumeroValido::class, exceptionNumeroForaRang::class)
     fun endevinarNumero(numeroIntroducido: Int?): String {
         //Comprovar que el numero introducido es un numero valido y esta dentro del rango permitido, si no es asi se lanzan las excepciones correspondientes. Ademas se comprueba que el numero introducido no se ha introducido antes, si se ha introducido antes se le dice al usuario que pruebe con otro numero, si no se ha introducido antes se añade a la lista de numeros utilizados para futuras comprobaciones.
         if (numeroIntroducido == null) {
