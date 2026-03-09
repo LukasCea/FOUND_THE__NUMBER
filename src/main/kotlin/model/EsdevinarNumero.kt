@@ -7,11 +7,14 @@ class EsdevinarNumero {
     private var videsRestants: Int
     private var numeroAccertado: Boolean
     private var numerosUtilitzats: MutableList<Int>
+    private var numeroJugats: MutableList<Int>
     constructor() {
             this.numeroAEndevinar = (0..100).random()
             this.videsRestants = 5
             this.numeroAccertado = false
             this.numerosUtilitzats = mutableListOf()
+            this.numeroJugats = mutableListOf()
+
     }
 
     fun endevinarNumero(numeroIntroducido: Int?): String {
