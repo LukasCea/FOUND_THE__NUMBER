@@ -2,9 +2,9 @@ package model
 
 class Jugador:Comparable<Jugador> {
     private var userTag: String
+    private var partidasJugadas: MutableList<EsdevinarNumero>
     private var partidasGanadas: Int
     private var puntuacionTotal: Int
-    private var partidasJugadas: MutableList<EsdevinarNumero>
     constructor(userTag: String, partidasJugadas: MutableList<EsdevinarNumero>) {
         this.userTag = userTag
         this.partidasGanadas = cuantitatPartidesGanades()

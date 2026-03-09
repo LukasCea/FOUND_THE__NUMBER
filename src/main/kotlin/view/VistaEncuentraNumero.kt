@@ -35,16 +35,19 @@ class VistaEncuentraNumero: Application() {
         val userTag: TextField = TextField()
         userTag.promptText = "Introduce tu name tag..."
         val confirmarUserTag: Button = Button("Confirmar name tag")
+
         //Dropdown para elegir el modo claro o oscuro
         val desplegableColorBackground = ComboBox<TemaVentana>()
         //Agregamos los valores del enum al desplegable
         desplegableColorBackground.items.addAll(TemaVentana.values())
         //Ponemos un valor por defecto
         desplegableColorBackground.value = TemaVentana.CLAR
+
         //Contenedor para que el usuario introduzca su name tag antes de empezar a jugar
         val contenedorUserTag: VBox = VBox(10.0)
         contenedorUserTag.padding = Insets(10.0)
         contenedorUserTag.children.addAll(textoInfo, userTag, confirmarUserTag,texto)
+
         //Contenedor principal que primero mostrara el contenedor del name tag y una vez confirmado se eliminara ese contenedor y se añadiran los elementos del juego
         val contenedorVerticalPrincipal: VBox = VBox(10.0)
         contenedorVerticalPrincipal.padding = Insets(10.0)

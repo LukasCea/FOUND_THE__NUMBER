@@ -10,6 +10,7 @@ import java.util.PriorityQueue
 import java.io.*
 var rankingUsuaris: PriorityQueue<Jugador> = importarRankingUsuari()
 var jugadorActual: Jugador? = null
+
 private fun importarRankingUsuari(): PriorityQueue<Jugador> {
     val fitxer = File("./files/rankingUsuaris.bin")
     if (!fitxer.exists() || fitxer.length() == 0L) {
