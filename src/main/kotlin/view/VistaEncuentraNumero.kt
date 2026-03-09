@@ -1,19 +1,16 @@
 package view
 
-import controller.adivinarNumero
+import controller.*
+import controller.respostaAdivinarNumero
 import javafx.application.Application
 import javafx.event.EventHandler
 import javafx.geometry.Insets
-import javafx.geometry.Pos
 import javafx.scene.Scene
-import javafx.scene.control.Button
-import javafx.scene.control.ComboBox
-import javafx.scene.control.Label
-import javafx.scene.control.TextField
+import javafx.scene.control.*
 import javafx.scene.layout.VBox
 import javafx.stage.Stage
-import model.EsdevinarNumero
 import model.TemaVentana
+import kotlin.collections.addAll
 
 
 /**
@@ -27,7 +24,7 @@ import model.TemaVentana
  */
 class VistaEncuentraNumero: Application() {
     override fun start(p0: Stage) {
-        val mensage: Label = Label("El numero esta entre 0 y 100")
+        val mensage: Label = Label("Pon numero entre 0 y 100")
         val introInt: TextField = TextField()
         introInt.promptText = "Introduce aquí tu numero..." // la funcion de esto es para que se ve un mensajito en el textField
         val boton: Button = Button("Click me")
@@ -36,30 +33,38 @@ class VistaEncuentraNumero: Application() {
         //esto debe de salir cuando se acabe la partida.
         val textoInfo: Label = Label("Este nombre se guardara junto a tu puntuacion!")
         val userTag: TextField = TextField()
+        userTag.promptText = "Introduce tu name tag..."
+        val confirmarUserTag: Button = Button("Confirmar name tag")
         //Dropdown para elegir el modo claro o oscuro
         val desplegableColorBackground = ComboBox<TemaVentana>()
         //Agregamos los valores del enum al desplegable
         desplegableColorBackground.items.addAll(TemaVentana.values())
         //Ponemos un valor por defecto
         desplegableColorBackground.value = TemaVentana.CLAR
-
-        userTag.promptText = "Introduce tu name tag..."
-
-
-        val contenedorVertical: VBox = VBox(10.0)
-        contenedorVertical.padding = Insets(10.0)
-        contenedorVertical.children.addAll(
-            Label("Escull skin de color de fons"),
-            desplegableColorBackground,
-            mensage,
-            introInt,
-            boton,
-            texto
+        //Contenedor para que el usuario introduzca su name tag antes de empezar a jugar
+        val contenedorUserTag: VBox = VBox(10.0)
+        contenedorUserTag.padding = Insets(10.0)
+        contenedorUserTag.children.addAll(textoInfo, userTag, confirmarUserTag,texto)
+        //Contenedor principal que primero mostrara el contenedor del name tag y una vez confirmado se eliminara ese contenedor y se añadiran los elementos del juego
+        val contenedorVerticalPrincipal: VBox = VBox(10.0)
+        contenedorVerticalPrincipal.padding = Insets(10.0)
+        contenedorVerticalPrincipal.children.addAll(
+            contenedorUserTag
         )
+
+        confirmarUserTag.onMouseClicked = EventHandler {
+            val userTagIntroducido = userTag.text
+            if (comprovarUserTag(userTagIntroducido)) {
+                contenedorVerticalPrincipal.children.remove(contenedorUserTag) // Elimina el contenedor del name tag una vez confirmado
+                contenedorVerticalPrincipal.children.addAll(mensage, introInt, boton, desplegableColorBackground) // Agrega los elementos del juego después de confirmar el name tag
+            }else{
+                texto.text = "Por favor, introduce un name tag válido."
+            }
+        }
 
         boton.onMouseClicked = EventHandler {
             val numeroEsdevinatUsuari=introInt.text.toIntOrNull()
-            texto.text = adivinarNumero(numeroEsdevinatUsuari)
+            texto.text = respostaAdivinarNumero(numeroEsdevinatUsuari)
         }
         desplegableColorBackground.setOnAction {
             val colorTriat = desplegableColorBackground.value
@@ -71,7 +76,7 @@ class VistaEncuentraNumero: Application() {
             }
         }
 
-        val escenario: Scene = Scene(contenedorVertical,300.0, 300.0)
+        val escenario: Scene = Scene(contenedorVerticalPrincipal,400.0, 400.0)
         p0.title = "Encuentra el numero"
         p0.scene = escenario
         p0.show()

@@ -7,14 +7,11 @@ class EsdevinarNumero {
     private var videsRestants: Int
     private var numeroAccertado: Boolean
     private var numerosUtilitzats: MutableList<Int>
-    private var numeroJugats: MutableList<Int>
     constructor() {
             this.numeroAEndevinar = (0..100).random()
             this.videsRestants = 5
             this.numeroAccertado = false
             this.numerosUtilitzats = mutableListOf()
-            this.numeroJugats = mutableListOf()
-
     }
 
     fun endevinarNumero(numeroIntroducido: Int?): String {
@@ -34,6 +31,7 @@ class EsdevinarNumero {
        if (numeroIntroducido == this.numeroAEndevinar) {
            this.numeroAccertado = true
            resposta = "Has acertado! El numero era $numeroAEndevinar \n Joc Reiniciat! Torna a posar un numero o tanca la aplicacio"
+
            this.reiniciarPartida()
        } else if (numeroIntroducido < this.numeroAEndevinar) {
            if (this.videsRestants > 1) {
@@ -60,7 +58,9 @@ class EsdevinarNumero {
         this.numeroAEndevinar = (0..100).random()
         this.numerosUtilitzats = mutableListOf()
     }
-
+    fun puntajePartida(): Int {
+        return this.videsRestants * 200
+    }
     fun getNumeroAEndevinar(): Int {
         return this.numeroAEndevinar
     }
@@ -71,5 +71,13 @@ class EsdevinarNumero {
 
     fun getVidesRestants(): Int {
         return this.videsRestants
+    }
+    fun guardarPartidaAcabada(): EsdevinarNumero {
+        val partidaGuardada = EsdevinarNumero()
+        partidaGuardada.numeroAEndevinar = this.numeroAEndevinar
+        partidaGuardada.videsRestants = this.videsRestants
+        partidaGuardada.numeroAccertado = this.numeroAccertado
+        partidaGuardada.numerosUtilitzats = this.numerosUtilitzats.toMutableList()
+        return partidaGuardada
     }
 }
