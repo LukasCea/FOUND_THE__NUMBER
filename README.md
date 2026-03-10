@@ -4,7 +4,13 @@ After each attempt, the game shows whether the guess is above or below the targe
 Repeated numbers are blocked in the same match.
 Player scores are saved and displayed in a ranking.
 
-## Features- JavaFX graphical interface- Input validation with custom exceptions- Light and dark theme toggle- Persistent player ranking using binary serialization- Duplicate guess protection within one game- Automatic game reset after win or loss
+## Features
+- JavaFX graphical interface
+-  Input validation with custom exceptions
+- Light and dark theme toggle
+- Persistent player ranking using binary serialization
+- Duplicate guess protection within one game
+- Automatic game reset after win or loss
 ## Project Structure`src/main/kotlin/Main.kt`Application entry point.
 
 `src/main/kotlin/view/VistaEncuentraNumero.kt`Main JavaFX UI.
