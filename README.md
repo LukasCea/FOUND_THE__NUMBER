@@ -43,3 +43,7 @@ If the file does not exist, it is created automatically when data is saved.
 
 ## NotesThe current ranking storage uses Java serialization with `ObjectInputStream` and `ObjectOutputStream`.
 If class structure changes, old serialized data may become incompatible.
+
+
+## Interface view model
+<img width="484" height="480" alt="image" src="https://github.com/user-attachments/assets/f5dfb81e-40ac-4661-aeab-9ed2262727f7" />
