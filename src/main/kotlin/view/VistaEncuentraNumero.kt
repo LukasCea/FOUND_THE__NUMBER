@@ -24,17 +24,25 @@ import kotlin.collections.addAll
  */
 class VistaEncuentraNumero: Application() {
     override fun start(p0: Stage) {
-        val mensage: Label = Label("Pon numero entre 0 y 100")
-        val introInt: TextField = TextField()
-        introInt.promptText = "Introduce aquí tu numero..." // la funcion de esto es para que se ve un mensajito en el textField
-        val boton: Button = Button("Click me")
-        val texto: Label = Label()
+        //=== Declaracio elements ===
 
+        //Mensatge principal
+        val mensage: Label = Label("Pon numero entre 0 y 100")
+
+        //Camp per que el usuari posi el numero que vol adivinar(Pot ser correcte o no)
+        val posarNumero: TextField = TextField()
+        posarNumero.promptText = "Introduce aquí tu numero..." // la funcion de esto es para que se ve un mensajito en el textField
+
+        //Boto per fer una accio que gestionara el controlador
+        val enviarNumero: Button = Button("Probar numero")
+        //Campo para mostrar si el userTag es incorrecto mediante un evente
+        val textoErrorUserTagInvalido: Label = Label()
+
+        //Campo que mediante un evento i el controlador se mostrara si el numero a sido acertado o en caso contrario si es major o menor que el numero introduciodo i las vidas/intentos restantes
         val missatgePista: Label = Label()
-        missatgePista.style = "-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: blue;"
 
         //esto debe de salir cuando se acabe la partida.
-        val textoInfo: Label = Label("Este nombre se guardara junto a tu puntuacion!")
+        val textoInfoNombrePuntuacion: Label = Label("Este nombre se guardara junto a tu puntuacion!")
         val userTag: TextField = TextField()
         userTag.promptText = "Introduce tu name tag..."
         val confirmarUserTag: Button = Button("Confirmar name tag")
@@ -42,19 +50,21 @@ class VistaEncuentraNumero: Application() {
         //Dropdown para elegir el modo claro o oscuro
         val desplegableColorBackground = ComboBox<TemaVentana>()
         //Agregamos los valores del enum al desplegable
-        desplegableColorBackground.items.addAll(TemaVentana.values())
+        desplegableColorBackground.items.addAll(TemaVentana.entries.toTypedArray())
         //Ponemos un valor por defecto
         desplegableColorBackground.value = TemaVentana.CLAR
+
         //Boton para mostrar el ranking de jugadores
         val botonRanking: Button = Button("Ver Ranking")
+
         //Contenedor para que el usuario introduzca su name tag antes de empezar a jugar
         val contenedorUserTag: VBox = VBox(10.0)
         contenedorUserTag.padding = Insets(10.0)
         contenedorUserTag.children.addAll(
-            textoInfo,
+            textoInfoNombrePuntuacion,
             userTag,
             confirmarUserTag,
-            texto,
+            textoErrorUserTagInvalido,
             botonRanking
         )
 
@@ -63,23 +73,45 @@ class VistaEncuentraNumero: Application() {
         contenedorVerticalPrincipal.padding = Insets(10.0)
         contenedorVerticalPrincipal.children.addAll(
             contenedorUserTag
-
         )
 
+        //=== Events ===
+
+        //Confirmar usuario en caso de que el controlador lo accepte se mostrara el juego
         confirmarUserTag.onMouseClicked = EventHandler {
             val userTagIntroducido = userTag.text
             if (crearNuevoJugador(userTagIntroducido)) {
                 contenedorVerticalPrincipal.children.remove(contenedorUserTag) // Elimina el contenedor del name tag una vez confirmado
                 contenedorVerticalPrincipal.children.addAll(
                     mensage,
-                    introInt,
+                    posarNumero,
                     missatgePista,
-                    boton,
+                    enviarNumero,
                     botonRanking,
                     desplegableColorBackground
                 ) // Agrega los elementos del juego después de confirmar el name tag
             }else{
-                texto.text = "Por favor, introduce un name tag válido."
+                textoErrorUserTagInvalido.text = "Por favor, introduce un name tag válido."
+            }
+        }
+
+        //Si se presina enter tambien se ejecutara igual que el evente anterior
+        userTag.onKeyPressed = EventHandler { event ->
+            if (event.code.toString() == "ENTER") {
+                val userTagIntroducido = userTag.text
+                if (crearNuevoJugador(userTagIntroducido)) {
+                    contenedorVerticalPrincipal.children.remove(contenedorUserTag) // Elimina el contenedor del name tag una vez confirmado
+                    contenedorVerticalPrincipal.children.addAll(
+                        mensage,
+                        posarNumero,
+                        missatgePista,
+                        enviarNumero,
+                        botonRanking,
+                        desplegableColorBackground
+                    ) // Agrega los elementos del juego después de confirmar el name tag
+                }else{
+                    textoErrorUserTagInvalido.text = "Por favor, introduce un name tag válido."
+                }
             }
         }
 
@@ -93,16 +125,72 @@ class VistaEncuentraNumero: Application() {
             alert.showAndWait()
         }
 
-        boton.onMouseClicked = EventHandler {
-            val numeroEsdevinatUsuari=introInt.text.toIntOrNull()
-            val resposta = respostaAdivinarNumero(numeroEsdevinatUsuari)
+        // Event onMouseReleased per al botó de confirmar
+        confirmarUserTag.onMouseEntered = EventHandler {
+            confirmarUserTag.style = """
+            -fx-background-color: #7EFAC4;
+            -fx-text-fill: #000000;
+            -fx-font-size: 14px;
+            -fx-padding: 8px 16px;
+            -fx-background-radius: 5px;
+            -fx-cursor: hand;"""
+        }
 
+        //Si el mouse deixa de estar a sobre per alguna rao torna al style default pero aixo es fa aquest event
+        confirmarUserTag.onMouseExited = EventHandler {
+            confirmarUserTag.style = """
+            -fx-background-color: #2196F3;
+            -fx-text-fill: white;
+            -fx-font-size: 14px;
+            -fx-padding: 8px 16px;
+            -fx-background-radius: 5px;"""
+        }
+
+        //Al pasar el mouse per sobre del boto per enviar numero cambiara de color
+        enviarNumero.onMouseEntered = EventHandler {
+            enviarNumero.style = """
+            -fx-background-color: #7EFAC4;
+            -fx-text-fill: #000000;
+            -fx-font-size: 14px;
+            -fx-padding: 8px 16px;
+            -fx-background-radius: 5px;
+            -fx-cursor: hand;"""
+        }
+
+        enviarNumero.onMouseClicked = EventHandler {
+            val numeroEsdevinatUsuari=posarNumero.text.toIntOrNull()
+            val resposta = respostaAdivinarNumero(numeroEsdevinatUsuari)
 
             missatgePista.text = resposta
 
             // Limpia el TextField después de cada intento
-            introInt.clear()
+            posarNumero.clear()
         }
+
+        // Event per fer que si es presion enter tambe s'envia el numero introduit
+        posarNumero.onKeyPressed = EventHandler { event ->
+            if (event.code.toString() == "ENTER") {
+                val numeroEsdevinatUsuari=posarNumero.text.toIntOrNull()
+                val resposta = respostaAdivinarNumero(numeroEsdevinatUsuari)
+
+                missatgePista.text = resposta
+
+                // Limpia el TextField después de cada intento
+                posarNumero.clear()
+            }
+        }
+
+        //Si el mouse deixa de estar a sobre per alguna rao torna al style default pero aixo es fa aquest event
+        enviarNumero.onMouseExited = EventHandler {
+            enviarNumero.style = """
+            -fx-background-color: #2196F3;
+            -fx-text-fill: white;
+            -fx-font-size: 14px;
+            -fx-padding: 8px 16px;
+            -fx-background-radius: 5px;"""
+        }
+
+        //Depiendo de lo que el user eliga cambiamos el coler del fondo i el texto
         desplegableColorBackground.setOnAction {
             val colorTriat = desplegableColorBackground.value
             p0.scene.root.style = "-fx-background-color: ${colorTriat.colorFondo};"
@@ -113,29 +201,16 @@ class VistaEncuentraNumero: Application() {
             }
         }
 
-        // Event onMouseEntered
-        boton.onMouseEntered = EventHandler {
-            boton.style = "-fx-background-color: lightblue; -fx-cursor: hand;"
-        }
+        //=== Styles === Mira esta guia --> https://platzi.com/blog/javafx-css-aplicar-estilos-css-en-javafx/
+        missatgePista.style = "-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: blue;"
 
-        // Event onMouseExited
-        boton.onMouseExited = EventHandler {
-            boton.style = ""
-        }
-
-        // Event onKeyPressed per al TextField
-        introInt.onKeyPressed = EventHandler { event ->
-            if (event.code.toString() == "ENTER") {
-                boton.fire()
-            }
-        }
-
-        // Event onMouseReleased per al botó de confirmar
-        confirmarUserTag.onMouseReleased = EventHandler {
-            confirmarUserTag.style = "-fx-background-color: lightgreen;"
-        }
-
-        boton.style = """
+        confirmarUserTag.style="""
+            -fx-background-color: #2196F3;
+            -fx-text-fill: white;
+            -fx-font-size: 14px;
+            -fx-padding: 8px 16px;
+            -fx-background-radius: 5px;"""
+        enviarNumero.style = """
             -fx-background-color: #4CAF50;
             -fx-text-fill: white;
             -fx-font-size: 16px;
