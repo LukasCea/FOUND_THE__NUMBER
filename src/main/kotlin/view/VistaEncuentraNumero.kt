@@ -10,9 +10,7 @@ import javafx.scene.control.*
 import javafx.scene.layout.VBox
 import javafx.stage.Stage
 import model.TemaVentana
-import kotlin.code
 import kotlin.collections.addAll
-import kotlin.text.clear
 
 
 /**
@@ -52,29 +50,40 @@ class VistaEncuentraNumero: Application() {
         //Contenedor para que el usuario introduzca su name tag antes de empezar a jugar
         val contenedorUserTag: VBox = VBox(10.0)
         contenedorUserTag.padding = Insets(10.0)
-        contenedorUserTag.children.addAll(textoInfo, userTag, confirmarUserTag,texto)
+        contenedorUserTag.children.addAll(
+            textoInfo,
+            userTag,
+            confirmarUserTag,
+            texto,
+            botonRanking
+        )
 
         //Contenedor principal que primero mostrara el contenedor del name tag y una vez confirmado se eliminara ese contenedor y se añadiran los elementos del juego
         val contenedorVerticalPrincipal: VBox = VBox(10.0)
         contenedorVerticalPrincipal.padding = Insets(10.0)
         contenedorVerticalPrincipal.children.addAll(
             contenedorUserTag
-        )
 
-        contenedorVerticalPrincipal.style = """
-            -fx-background-image: url('');//TODO Poner imagen
-            -fx-background-size: cover;
-        """.trimIndent()
+        )
 
         confirmarUserTag.onMouseClicked = EventHandler {
             val userTagIntroducido = userTag.text
-            if (comprovarUserTag(userTagIntroducido)) {
+            if (crearNuevoJugador(userTagIntroducido)) {
                 contenedorVerticalPrincipal.children.remove(contenedorUserTag) // Elimina el contenedor del name tag una vez confirmado
-                contenedorVerticalPrincipal.children.addAll(mensage, introInt,missatgePista, boton, botonRanking, desplegableColorBackground) // Agrega los elementos del juego después de confirmar el name tag
+                contenedorVerticalPrincipal.children.addAll(
+                    mensage,
+                    introInt,
+                    missatgePista,
+                    boton,
+                    botonRanking,
+                    desplegableColorBackground
+                ) // Agrega los elementos del juego después de confirmar el name tag
             }else{
                 texto.text = "Por favor, introduce un name tag válido."
             }
         }
+
+        //Boton que muestra el ranking
         botonRanking.setOnAction {
             val ranking = obtenerRankingTexto()
             val alert = Alert(Alert.AlertType.INFORMATION)
@@ -88,7 +97,7 @@ class VistaEncuentraNumero: Application() {
             val numeroEsdevinatUsuari=introInt.text.toIntOrNull()
             val resposta = respostaAdivinarNumero(numeroEsdevinatUsuari)
 
-            // ✅ MOSTRA LA RESPOSTA AL LABEL
+
             missatgePista.text = resposta
 
             // Limpia el TextField después de cada intento

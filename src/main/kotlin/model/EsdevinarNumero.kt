@@ -1,8 +1,9 @@
 package model
 import exception.*
+import java.io.Serializable
 import kotlin.jvm.Throws
 
-class EsdevinarNumero {
+class EsdevinarNumero: Serializable {
     private var numeroAEndevinar: Int
     private var videsRestants: Int
     private var numeroAccertado: Boolean
@@ -32,14 +33,12 @@ class EsdevinarNumero {
            this.numeroAccertado = true
            resposta = "Has acertado! El numero era $numeroAEndevinar \n Joc Reiniciat! Torna a posar un numero o tanca la aplicacio"
 
-           this.reiniciarPartida()
        } else if (numeroIntroducido < this.numeroAEndevinar) {
            if (this.videsRestants > 1) {
                this.videsRestants--
                resposta = "Estas por debajo, te quedan $videsRestants intentos"
            }else {
                resposta = "Has perdido! El numero era $numeroAEndevinar. \n Joc Reiniciat! Torna a posar un numero o tanca la aplicacio"
-               this.reiniciarPartida()
            }
        } else {
            if (this.videsRestants > 1) {
@@ -47,7 +46,6 @@ class EsdevinarNumero {
                resposta = "Estas por encima, te quedan $videsRestants intentos"
            }else {
                resposta = "Has perdido! El numero era $numeroAEndevinar. \n Joc Reiniciat! Torna a posar un numero o tanca la aplicacio"
-               this.reiniciarPartida()
            }
        }
     return resposta
@@ -71,13 +69,5 @@ class EsdevinarNumero {
 
     fun getVidesRestants(): Int {
         return this.videsRestants
-    }
-    fun guardarPartidaAcabada(): EsdevinarNumero {
-        val partidaGuardada = EsdevinarNumero()
-        partidaGuardada.numeroAEndevinar = this.numeroAEndevinar
-        partidaGuardada.videsRestants = this.videsRestants
-        partidaGuardada.numeroAccertado = this.numeroAccertado
-        partidaGuardada.numerosUtilitzats = this.numerosUtilitzats.toMutableList()
-        return partidaGuardada
     }
 }

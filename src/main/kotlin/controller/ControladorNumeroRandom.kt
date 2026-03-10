@@ -8,8 +8,9 @@ import model.Jugador
 import java.io.File
 import java.util.PriorityQueue
 import java.io.*
-var rankingUsuaris: PriorityQueue<Jugador> = importarRankingUsuari()
-var jugadorActual: Jugador? = null
+var rankingJugadors: PriorityQueue<Jugador> = importarRankingUsuari()
+var jugadorActual: Jugador = Jugador("",mutableListOf())
+private var esdevinarNumero = EsdevinarNumero()
 
 private fun importarRankingUsuari(): PriorityQueue<Jugador> {
     val fitxer = File("./files/rankingUsuaris.bin")
@@ -24,12 +25,17 @@ private fun importarRankingUsuari(): PriorityQueue<Jugador> {
         return ranking
     }
     try {
-        DataInputStream(FileInputStream(fitxer)).use { dis ->
-            val numJugadors = dis.readInt() // Llegeix quants jugadors hi ha
+        ObjectInputStream(FileInputStream(fitxer)).use { ois ->
+            val numJugadors = ois.readInt() // Llegeix quants jugadors hi ha
+
             repeat(numJugadors) {
-                val userTag = dis.readUTF() // Llegeix el userTag
-                val jugador = Jugador(userTag, mutableListOf())
-                ranking.add(jugador)
+                val userTag = ois.readObject() as String
+                val partidesJugades = ois.readObject() as MutableList<EsdevinarNumero>
+                if (partidesJugades.isNotEmpty()) {
+                    // Reconstruir el jugador amb les dades llegides
+                    val jugador = Jugador(userTag, partidesJugades)
+                    ranking.add(jugador)
+                }
             }
         }
     } catch (e: EOFException) {
@@ -66,10 +72,14 @@ private fun exportarRankingJugadors(rankingJugadors: PriorityQueue<Jugador>) {
     try {
         fitxer.parentFile?.mkdirs() // Crea la carpeta si no existeix
 
-        DataOutputStream(FileOutputStream(fitxer)).use { dos ->
-            dos.writeInt(rankingJugadors.size) // Escriu quants jugadors hi ha
+        fitxer.parentFile?.mkdirs()
+
+        ObjectOutputStream(FileOutputStream(fitxer)).use { oos ->
+            oos.writeInt(rankingJugadors.size)
+
             rankingJugadors.forEach { jugador ->
-                dos.writeUTF(jugador.getUserTag()) // Escriu cada userTag
+                oos.writeObject(jugador.getUserTag())
+                oos.writeObject(jugador.getPartidesJugades())
             }
         }
     } catch (e: SecurityException) {
@@ -84,17 +94,20 @@ private fun exportarRankingJugadors(rankingJugadors: PriorityQueue<Jugador>) {
         println("Error al exportar el ranking: ${e.message}")
     }
 }
-private var esdevinarNumero = EsdevinarNumero()
 fun respostaAdivinarNumero(numeroIntroducido: Int?): String {
     var resposta: String
     try {
         resposta = esdevinarNumero.endevinarNumero(numeroIntroducido)
-
         // Detecta si ha guanyat o perdut per mostrar missatge visual
         if (resposta.contains("Has acertado")) {
             mostrarMissatgeVictoria()
+            jugadorActual.afegirPartida(esdevinarNumero)
+            exportarRankingJugadors(rankingJugadors)
+            esdevinarNumero.reiniciarPartida()
         } else if (resposta.contains("Has perdido")) {
             mostrarMissatgeDerrota()
+            exportarRankingJugadors(rankingJugadors)
+            esdevinarNumero.reiniciarPartida()
         }
     } catch (e: exceptionNumeroForaRang) {
         resposta = "ERROR: ${e.message}"
@@ -107,38 +120,37 @@ fun respostaAdivinarNumero(numeroIntroducido: Int?): String {
 fun mostrarMissatgeVictoria() {
     val alert = Alert(Alert.AlertType.INFORMATION)
     alert.title = "VICTORIA"
-    alert.headerText = "🎉🏆 HAS GUANYAT! 🏆🎉"
-    alert.contentText = "Ets un crack! Has endevinat el número!\n\n🎊🎈🎁"
+    alert.headerText = "HAS GUANYAT!"
+    alert.contentText = "Ets un crack! Has endevinat el número!"
     alert.showAndWait()
 }
-
 
 fun mostrarMissatgeDerrota() {
     val alert = Alert(Alert.AlertType.ERROR)
-    alert.title = "😢 Oh no..."
+    alert.title = "Oh no..."
     alert.headerText = "HAS PERDUT"
-    alert.contentText = "No passa res, torna-ho a intentar! 💪"
+    alert.contentText = "No passa res, torna-ho a intentar! "
     alert.showAndWait()
 }
 
-fun comprovarUsuarioExiste(userTag:String): Boolean {
+fun comprovarJugadorExiste(userTag:String): Boolean {
     var valid= true
-    valid = if (rankingUsuaris.isEmpty()){
+    valid = if (rankingJugadors.isEmpty()){
         false
     }else{
-        rankingUsuaris.any { it.getUserTag() == userTag } //Compruva si hay un jugador con el mismo userTag en el ranking, si hay un jugador con el mismo userTag devuelve true, si no hay un jugador con el mismo userTag devuelve false
+        rankingJugadors.any { it.getUserTag() == userTag } //Compruva si hay un jugador con el mismo userTag en el ranking, si hay un jugador con el mismo userTag devuelve true, si no hay un jugador con el mismo userTag devuelve false
     }
     return valid
 }
 
-fun comprovarUserTag(userTagIntroducido:String): Boolean{
+fun crearNuevoJugador(userTagIntroducido:String): Boolean{
     var userTagValido: Boolean
-    if (userTagIntroducido.isNotBlank() && !comprovarUsuarioExiste(userTagIntroducido)) {
+    if (userTagIntroducido.isNotBlank() && !comprovarJugadorExiste(userTagIntroducido)) {
         val jugadorNuevo = Jugador(userTagIntroducido, mutableListOf())
-        rankingUsuaris.add(jugadorNuevo) // Agrega el nuevo jugador al ranking
+        rankingJugadors.add(jugadorNuevo) // Agrega el nuevo jugador al ranking
         jugadorActual=jugadorNuevo // Establece el nuevo jugador como el jugador actual
         userTagValido=true
-        exportarRankingJugadors(rankingUsuaris) // Exporta el ranking actualizado después de agregar el nuevo jugador
+        exportarRankingJugadors(rankingJugadors) // Exporta el ranking actualizado después de agregar el nuevo jugador
     } else {
         userTagValido=false
     }
@@ -146,12 +158,16 @@ fun comprovarUserTag(userTagIntroducido:String): Boolean{
 }
 
 fun obtenerRankingTexto(): String {
-    if (rankingUsuaris.isEmpty()) {
-        return "No hay jugadores en el ranking"
+    var textRanking=""
+    if (rankingJugadors.isEmpty()) {
+        textRanking = "No hay jugadores en el ranking"
+    }else{
+        var posicio = 0
+        for (jugador in rankingJugadors){
+            posicio ++
+            textRanking += "$posicio. ${jugador.getUserTag()} - Puntuacio: ${jugador.getPuntuacionTotal()}\n"
+        }
     }
-    val sorted = rankingUsuaris.sortedDescending()
-    return sorted.take(10).mapIndexed { index, jugador ->
-        "${index + 1}. ${jugador.getUserTag()}"
-    }.joinToString("\n")
+    return textRanking
 }
 

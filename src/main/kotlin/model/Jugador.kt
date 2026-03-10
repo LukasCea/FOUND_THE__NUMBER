@@ -47,4 +47,17 @@ class Jugador:Comparable<Jugador> {
     fun getUserTag(): String {
         return userTag
     }
+    fun getPuntuacionTotal(): Int {
+        return this.puntuacionTotal
+    }
+    fun afegirPartida(partida: EsdevinarNumero){
+        this.partidasJugadas.add(partida)
+        this.puntuacionTotal = this.calcularPuntuacionTotal()
+        this.partidasGanadas = this.cuantitatPartidesGanades()
+
+    }
+    fun getPartidesJugades():MutableList<EsdevinarNumero>  {
+        return this.partidasJugadas
+    }
+
 }
