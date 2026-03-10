@@ -7,10 +7,11 @@ import javafx.event.EventHandler
 import javafx.geometry.Insets
 import javafx.scene.Scene
 import javafx.scene.control.*
+import javafx.scene.image.Image
+import javafx.scene.image.ImageView
 import javafx.scene.layout.VBox
 import javafx.stage.Stage
 import model.TemaVentana
-import kotlin.collections.addAll
 
 
 /**
@@ -47,12 +48,50 @@ class VistaEncuentraNumero: Application() {
         userTag.promptText = "Introduce tu name tag..."
         val confirmarUserTag: Button = Button("Confirmar name tag")
 
-        //Dropdown para elegir el modo claro o oscuro
-        val desplegableColorBackground = ComboBox<TemaVentana>()
-        //Agregamos los valores del enum al desplegable
-        desplegableColorBackground.items.addAll(TemaVentana.entries.toTypedArray())
-        //Ponemos un valor por defecto
-        desplegableColorBackground.value = TemaVentana.CLAR
+
+        val botonTema = ToggleButton()
+        val resourceSol = VistaEncuentraNumero::class.java.getResource("/light-mode.png")
+        val resourceLuna = VistaEncuentraNumero::class.java.getResource("/dark-mode.png")
+
+        if (resourceSol == null || resourceLuna == null) {
+            println("ERROR: No se han encontrado las imágenes en src/main/resources")
+        } else {
+            val imgSol = Image(resourceSol.toExternalForm())
+            val imgLuna = Image(resourceLuna.toExternalForm())
+
+
+            //Configuramos los contenedores de imagen (ImageView)
+            val iconLight = ImageView(imgSol).apply { fitWidth = 30.0; isPreserveRatio = true }
+            val iconNight = ImageView(imgLuna).apply { fitWidth = 30.0; isPreserveRatio = true }
+            botonTema.graphic = iconLight
+            botonTema.style = "-fx-background-radius: 20; -fx-background-color: #e0e0e0;"
+
+
+            botonTema.onMouseClicked = EventHandler {
+                val escenario = p0.scene
+                if (botonTema.isSelected) {
+                    botonTema.graphic = iconNight
+                    val tema = TemaVentana.NEGRE
+                    escenario.root.style = "-fx-background-color: ${tema.colorFondo};"
+
+                    escenario.root.lookupAll(".label").forEach {
+                        if (it is Label) {
+                            it.style = "-fx-text-fill: ${tema.colorTexto};"
+                        }
+                    }
+                } else {
+                    botonTema.graphic = iconLight
+                    val tema = TemaVentana.CLAR
+                    escenario.root.style = "-fx-background-color: ${tema.colorFondo};"
+
+                    escenario.root.lookupAll(".label").forEach {
+                        if (it is Label) {
+                            it.style = "-fx-text-fill: ${tema.colorTexto};"
+                        }
+                    }
+                }
+            }
+        }
 
         //Boton para mostrar el ranking de jugadores
         val botonRanking: Button = Button("Ver Ranking")
@@ -88,7 +127,7 @@ class VistaEncuentraNumero: Application() {
                     missatgePista,
                     enviarNumero,
                     botonRanking,
-                    desplegableColorBackground
+                    botonTema
                 ) // Agrega los elementos del juego después de confirmar el name tag
             }else{
                 textoErrorUserTagInvalido.text = "Por favor, introduce un name tag válido."
@@ -107,7 +146,7 @@ class VistaEncuentraNumero: Application() {
                         missatgePista,
                         enviarNumero,
                         botonRanking,
-                        desplegableColorBackground
+                        botonTema
                     ) // Agrega los elementos del juego después de confirmar el name tag
                 }else{
                     textoErrorUserTagInvalido.text = "Por favor, introduce un name tag válido."
@@ -190,16 +229,6 @@ class VistaEncuentraNumero: Application() {
             -fx-background-radius: 5px;"""
         }
 
-        //Depiendo de lo que el user eliga cambiamos el coler del fondo i el texto
-        desplegableColorBackground.setOnAction {
-            val colorTriat = desplegableColorBackground.value
-            p0.scene.root.style = "-fx-background-color: ${colorTriat.colorFondo};"
-
-            // Aplica el color de text a tots els Labels
-            p0.scene.root.lookupAll(".label").forEach {
-                if (it is Label) it.style = "-fx-text-fill: ${colorTriat.colorTexto};"
-            }
-        }
 
         //=== Styles === Mira esta guia --> https://platzi.com/blog/javafx-css-aplicar-estilos-css-en-javafx/
         missatgePista.style = "-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: blue;"
