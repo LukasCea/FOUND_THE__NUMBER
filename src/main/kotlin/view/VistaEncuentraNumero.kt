@@ -68,27 +68,23 @@ class VistaEncuentraNumero: Application() {
 
 
             botonTema.onMouseClicked = EventHandler {
-                val escenario = p0.scene
-                if (botonTema.isSelected) {
+                val esOscuro = botonTema.isSelected
+                val tema = if (esOscuro){
                     botonTema.graphic = iconNight
-                    val tema = TemaVentana.NEGRE
-                    escenario.root.style = "-fx-background-color: ${tema.colorFondo};"
+                    TemaVentana.NEGRE
 
-                    escenario.root.lookupAll(".label").forEach {
-                        if (it is Label) {
-                            it.style = "-fx-text-fill: ${tema.colorTexto};"
-                        }
-                    }
-                } else {
+                } else{
                     botonTema.graphic = iconLight
-                    val tema = TemaVentana.CLAR
-                    escenario.root.style = "-fx-background-color: ${tema.colorFondo};"
+                    TemaVentana.CLAR
+                }
+                val root = p0.scene.root
 
-                    escenario.root.lookupAll(".label").forEach {
-                        if (it is Label) {
-                            it.style = "-fx-text-fill: ${tema.colorTexto};"
-                        }
-                    }
+                // Fondo profesional
+                root.style = "-fx-background-color: ${tema.colorFondo};"
+
+                // Cambiar todos los textos automáticamente
+                root.lookupAll(".label").forEach { nodo ->
+                    (nodo as Label).style = "-fx-text-fill: ${tema.colorTexto};"
                 }
             }
         }

@@ -5,6 +5,6 @@ enum class TemaVentana(
     val colorTexto: String,
     val colorBoton: String
 ) {
-    NEGRE("#2C3E50", "#ECF0F1", "#34495E"),
-    CLAR("#F5F5F5", "#2C3E50", "#D5D5D5")
+    NEGRE("#121212", "#E0E0E0", "#3700B3"),
+    CLAR("#F8F9FA", "#212121", "#6200EE")
 }
